@@ -94,7 +94,9 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .plate { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--ink); }
 /* 지도 종이색이 바탕과 같은 #e3d9c1 이라 그대로 얹는다 (multiply 하면 두 번 곱해져 어두워진다) */
 .plate img { display: block; width: 100%; height: auto; }
-.plate figcaption { margin-top: 6px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--faded); }
+.plate.wide { grid-column: 1 / -1; margin-top: 36px; }
+.plate a { display: block; }
+.plate figcaption { margin-top: 6px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--faded); word-break: keep-all; }
 
 /* ── 기사 면 ───────────────────────────── */
 .single-page { max-width: 34em; margin: 30px auto 0; }
