@@ -1,0 +1,40 @@
+---
+// 지난 신문: 해마다 한 줄씩, 그해에 낸 호를 날짜로 늘어놓는다.
+import { issueNumbers, issueOf } from "../issues";
+
+interface Props {
+  /** 지금 보고 있는 호 */
+  current: number;
+}
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const years = new Map<number, number[]>();
+for (const n of issueNumbers()) {
+  const { year } = issueOf(n);
+  years.set(year, [...(years.get(year) ?? []), n]);
+}
+---
+
+<nav class="issue-nav" aria-label="지난 신문">
+  <h2 class="issue-nav-title">지난 신문</h2>
+  {[...years].map(([year, numbers]) => (
+    <div class="issue-year">
+      <span class="year">{year}년</span>
+      <ul>
+        {numbers.map((n) => {
+          const { month, day, edition } = issueOf(n);
+          const label = `${month}월 ${day}일 ${edition}`;
+          return (
+            <li>
+              {n === current ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <a href={`${base}/issues/${n}/`}>{label}</a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

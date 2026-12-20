@@ -1,0 +1,45 @@
+---
+// 한 호의 1면. 첫 화면(가장 최근 호)과 /issues/번호/ 가 함께 쓴다.
+import { getCollection } from "astro:content";
+import Story from "./Story.astro";
+import IssueNav from "./IssueNav.astro";
+import { sections } from "../issues";
+
+interface Props {
+  issue: number;
+}
+const { issue } = Astro.props;
+const all = await getCollection("articles");
+// 같은 섹션 안에서는 파일 이름 순.
+const today = all.filter((a) => a.data.issue === issue).sort((a, b) => a.id.localeCompare(b.id));
+const lead = today.find((a) => a.data.lead) ?? today[0];
+const groups = sections
+  .map((s) => ({ ...s, items: today.filter((a) => a !== lead && a.data.section === s.key) }))
+  .filter((g) => g.items.length > 0);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<IssueNav current={issue} />
+<div class="front">
+  <section class="lead-col">
+    {lead && <Story article={lead} size="lead" link />}
+    <figure class="plate">
+      <img src={`${base}/map.jpg`} alt="에버릭과 이웃 나라 솔렌, 오르벨, 코르벡을 그린 지도" width="2400" height="1650" />
+      <figcaption>에버릭과 이웃 나라들. 눈금 그은 줄이 솔렌 광산에서 수도 카델로 오는 세라딘 철도다.</figcaption>
+    </figure>
+  </section>
+  <div class="flow">
+    {groups.map((g) => (
+      <section class:list={["group", { ads: g.key === "광고" }]}>
+        {g.heading && <h2 class="section-head">{g.heading}</h2>}
+        {g.items.map((a) => <Story article={a} link={g.key !== "광고"} />)}
+      </section>
+    ))}
+  </div>
+  <figure class="plate wide">
+    <a href={`${base}/averick-map.jpg`}>
+      <img src={`${base}/averick-map.jpg`} alt="에버릭 상세 지도. 수도 카델과 드레벤, 라스크, 뮐렌, 하른, 로셰, 케일, 유리밭이 그려져 있다" width="3000" height="1525" loading="lazy" />
+    </a>
+    <figcaption>에버릭 상세도. 카델 남쪽의 연살구빛 줄은 볕 온실이 늘어선 유리밭이다. 누르면 크게 볼 수 있다.</figcaption>
+  </figure>
+</div>

@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content";
+import Paper from "../../layouts/Paper.astro";
+import Front from "../../components/Front.astro";
+import { issueNumbers } from "../../issues";
+
+export function getStaticPaths() {
+  return issueNumbers().map((n) => ({ params: { n: String(n) }, props: { issue: n } }));
+}
+const { issue } = Astro.props;
+const lead = (await getCollection("articles")).find((a) => a.data.issue === issue && a.data.lead);
+---
+
+<Paper issue={issue} title={lead?.data.title} description={lead?.data.summary}>
+  <Front issue={issue} />
+</Paper>

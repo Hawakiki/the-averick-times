@@ -5,7 +5,7 @@ import "@fontsource/nanum-myeongjo/400.css";
 import "@fontsource/nanum-myeongjo/700.css";
 import "../styles/paper.css";
 import Crest from "../components/Crest.astro";
-import { issueOf } from "../issues";
+import { dateText, issueOf } from "../issues";
 
 interface Props {
   title?: string;
@@ -15,7 +15,8 @@ interface Props {
   compact?: boolean;
 }
 const { title, description, issue, compact = false } = Astro.props;
-const { forecast, price } = issueOf(issue);
+const current = issueOf(issue);
+const { forecast, price, edition } = current;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -51,8 +52,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       <p class="kname">더 에버릭 타임즈</p>
       <div class="dateline">
         <span>제{issue}호</span>
-        <span>수도에서 매일 저녁 펴냄</span>
-        <span>석간</span>
+        <span>{dateText(current)}</span>
+        <span>{edition}</span>
       </div>
     </header>
     <main><slot /></main>
