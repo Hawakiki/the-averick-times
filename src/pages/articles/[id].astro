@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from "astro:content";
+import Paper from "../../layouts/Paper.astro";
+
+export async function getStaticPaths() {
+  const all = await getCollection("articles");
+  return all.map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const { Content } = await render(article);
+---
+
+<Paper title={article.data.title} issue={article.data.issue}>
+  <article class="story">
+    <p class="kicker">{article.data.section} · 제{article.data.issue}호</p>
+    <h1>{article.data.title}</h1>
+    {article.data.deck && <p class="deck">{article.data.deck}</p>}
+    <div class="body"><Content /></div>
+    {article.data.plot && <p class="cameo">이 기사와 이어지는 이야기: <b>{article.data.plot}</b></p>}
+  </article>
+</Paper>
