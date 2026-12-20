@@ -1,15 +1,21 @@
 ---
 import "@fontsource/unifrakturmaguntia";
+import "@fontsource/song-myung";
 import "@fontsource/nanum-myeongjo/400.css";
 import "@fontsource/nanum-myeongjo/700.css";
-import "@fontsource/nanum-myeongjo/800.css";
 import "../styles/paper.css";
+import Crest from "../components/Crest.astro";
+import { issueOf } from "../issues";
 
 interface Props {
   title?: string;
+  description?: string;
   issue: number;
+  /** 기사 면은 제호를 작게 */
+  compact?: boolean;
 }
-const { title, issue } = Astro.props;
+const { title, description, issue, compact = false } = Astro.props;
+const { forecast, price } = issueOf(issue);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -18,20 +24,41 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    {description && <meta name="description" content={description} />}
     <title>{title ? `${title} | 더 에버릭 타임즈` : "더 에버릭 타임즈"}</title>
   </head>
   <body>
-    <div class="sheet">
-      <header class="masthead">
-        <p class="ears"><span>세라딘으로 밝힌 수도에서</span><span>밤에도 읽는 신문</span></p>
-        <a class="nameplate" href={`${base}/`}>The Averick Times</a>
-        <p class="kname">더 에버릭 타임즈</p>
-        <p class="dateline"><span>제{issue}호</span><span>에버릭 수도 발행</span><span>석간</span></p>
-      </header>
-      <main><slot /></main>
-      <footer class="colophon">
-        이 신문은 가상의 세계 <b>에버릭</b>의 이야기입니다. 실제 인물, 단체와 관계없습니다.
-      </footer>
-    </div>
+    <header class:list={["masthead", { compact }]}>
+      {!compact && forecast && (
+        <div class="ear">
+          <p class="ear-title">내일의 볕</p>
+          <p>{forecast}</p>
+        </div>
+      )}
+      <h1 class="nameplate">
+        <a href={`${base}/`}>
+          <span lang="en">The Averick</span>
+          <Crest />
+          <span lang="en">Times</span>
+        </a>
+      </h1>
+      {!compact && price && (
+        <div class="ear">
+          <p class="ear-title">값</p>
+          <p>{price}</p>
+        </div>
+      )}
+      <p class="kname">더 에버릭 타임즈</p>
+      <div class="dateline">
+        <span>제{issue}호</span>
+        <span>수도에서 매일 저녁 펴냄</span>
+        <span>석간</span>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="imprint">
+      <p>수도에서 더 에버릭 타임즈가 찍어 펴냄.</p>
+      <p>가상의 세계 에버릭의 이야기입니다. 실제 인물이나 단체와 관계없습니다.</p>
+    </footer>
   </body>
 </html>

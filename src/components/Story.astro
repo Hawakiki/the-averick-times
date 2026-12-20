@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+  /** lead: 1면 머리기사, single: 기사 면 */
+  size?: "lead" | "single" | "normal";
+  /** 제목을 기사 면 링크로 */
+  link?: boolean;
+}
+const { article, size = "normal", link = false } = Astro.props;
+const { Content } = await render(article);
+const { title, deck, section } = article.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = `${base}/articles/${article.id}/`;
+const Head = size === "normal" ? "h3" : "h2";
+const kind = section === "광고" ? "ad" : section === "단신" ? "brief" : size;
+---
+
+<article class:list={["story", kind]}>
+  <Head class="head">{link ? <a href={href}>{title}</a> : title}</Head>
+  {deck && (
+    <>
+      <hr class="dash" />
+      <p class="deck">{deck}</p>
+    </>
+  )}
+  <hr class="dash" />
+  <div class="body"><Content /></div>
+</article>

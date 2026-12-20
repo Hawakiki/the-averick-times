@@ -1,21 +1,35 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import Paper from "../../layouts/Paper.astro";
+import Story from "../../components/Story.astro";
 
 export async function getStaticPaths() {
   const all = await getCollection("articles");
-  return all.map((article) => ({ params: { id: article.id }, props: { article } }));
+  return all.map((article) => ({ params: { id: article.id }, props: { article, all } }));
 }
-const { article } = Astro.props;
-const { Content } = await render(article);
+const { article, all } = Astro.props;
+const { title, summary, issue, plot } = article.data;
+const others = all
+  .filter((a) => a.data.issue === issue && a.id !== article.id && a.data.section !== "광고")
+  .sort((a, b) => a.id.localeCompare(b.id));
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
-<Paper title={article.data.title} issue={article.data.issue}>
-  <article class="story">
-    <p class="kicker">{article.data.section} · 제{article.data.issue}호</p>
-    <h1>{article.data.title}</h1>
-    {article.data.deck && <p class="deck">{article.data.deck}</p>}
-    <div class="body"><Content /></div>
-    {article.data.plot && <p class="cameo">이 기사와 이어지는 이야기: <b>{article.data.plot}</b></p>}
-  </article>
+<Paper title={title} description={summary} issue={issue} compact>
+  <div class="single-page">
+    <Story article={article} size="single" />
+    {plot && (
+      <p class="cameo">
+        <span class="cameo-title">이 기사와 이어지는 이야기</span>
+        {plot}
+      </p>
+    )}
+    <nav class="others" aria-label="같은 호의 다른 기사">
+      <h2 class="section-head">제{issue}호의 다른 기사</h2>
+      <ul>
+        {others.map((a) => <li><a href={`${base}/articles/${a.id}/`}>{a.data.title}</a></li>)}
+      </ul>
+      <p><a href={`${base}/`}>1면으로 돌아가기</a></p>
+    </nav>
+  </div>
 </Paper>

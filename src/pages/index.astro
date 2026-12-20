@@ -1,52 +1,36 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import Paper from "../layouts/Paper.astro";
+import Story from "../components/Story.astro";
+import { sections } from "../issues";
 
 const all = await getCollection("articles");
 const issue = Math.max(...all.map((a) => a.data.issue));
-// 1면은 가장 최근 호의 기사만 싣는다. 순서는 호수, 파일 이름 순.
+// 1면에는 가장 최근 호만 싣는다. 같은 섹션 안에서는 파일 이름 순.
 const today = all.filter((a) => a.data.issue === issue).sort((a, b) => a.id.localeCompare(b.id));
 const lead = today.find((a) => a.data.lead) ?? today[0];
-const rest = today.filter((a) => a !== lead);
-const side = rest.slice(0, 2);
-const row = rest.slice(2);
-const { Content } = lead ? await render(lead) : { Content: null };
+const groups = sections
+  .map((s) => ({ ...s, items: today.filter((a) => a !== lead && a.data.section === s.key) }))
+  .filter((g) => g.items.length > 0);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
-<Paper issue={issue}>
+<Paper issue={issue} description={lead?.data.summary}>
   <div class="front">
-    {lead && Content && (
-      <article class="lead">
-        <p class="kicker">{lead.data.section}</p>
-        <h2>{lead.data.title}</h2>
-        {lead.data.deck && <p class="deck">{lead.data.deck}</p>}
-        <div class="body"><Content /></div>
-      </article>
-    )}
-    <aside class="side">
-      <figure class="map">
-        <img src={`${base}/map.jpg`} alt="에버릭과 이웃 나라들 지도" />
-        <figcaption>에버릭과 이웃 나라들</figcaption>
+    <section class="lead-col">
+      {lead && <Story article={lead} size="lead" link />}
+      <figure class="plate">
+        <img src={`${base}/map.jpg`} alt="에버릭과 이웃 나라 솔렌, 오르벨, 코르벡을 그린 지도" width="2400" height="1650" />
+        <figcaption>에버릭과 이웃 나라들. 굵은 줄이 솔렌 광산에서 수도로 오는 세라딘 철도다.</figcaption>
       </figure>
-      {side.map((a) => (
-        <article>
-          <p class="kicker">{a.data.section}</p>
-          <h3><a href={`${base}/articles/${a.id}/`}>{a.data.title}</a></h3>
-          <p>{a.data.summary}</p>
-        </article>
-      ))}
-    </aside>
-  </div>
-  {row.length > 0 && (
-    <div class="row">
-      {row.map((a) => (
-        <article>
-          <p class="kicker">{a.data.section}</p>
-          <h3><a href={`${base}/articles/${a.id}/`}>{a.data.title}</a></h3>
-          <p>{a.data.summary}</p>
-        </article>
+    </section>
+    <div class="flow">
+      {groups.map((g) => (
+        <section class:list={["group", { ads: g.key === "광고" }]}>
+          {g.heading && <h2 class="section-head">{g.heading}</h2>}
+          {g.items.map((a) => <Story article={a} link={g.key !== "광고"} />)}
+        </section>
       ))}
     </div>
-  )}
+  </div>
 </Paper>

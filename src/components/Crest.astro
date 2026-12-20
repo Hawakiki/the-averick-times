@@ -1,0 +1,48 @@
+---
+// 제호 가운데 문장: 동판화처럼 새긴 햇살 속의 세라디나이트 결정.
+// 페이지에서 색이 있는 곳은 여기 결정과 지도뿐이다.
+const rays = Array.from({ length: 60 }, (_, i) => {
+  const a = (i / 60) * Math.PI * 2;
+  const r0 = i % 2 ? 30 : 24;
+  return {
+    x1: 60 + Math.cos(a) * r0,
+    y1: 60 + Math.sin(a) * r0,
+    x2: 60 + Math.cos(a) * 50,
+    y2: 60 + Math.sin(a) * 50,
+  };
+});
+const f = (n: number) => n.toFixed(2);
+---
+
+<svg class="crest" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="crest-glow">
+      <stop offset="0" stop-color="#ffd2a3" stop-opacity=".95" />
+      <stop offset=".45" stop-color="#f2a66a" stop-opacity=".55" />
+      <stop offset="1" stop-color="#f2a66a" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="crest-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(70)">
+      <line x1="0" y1="0" x2="0" y2="2.2" stroke="#1b1916" stroke-width=".55" stroke-opacity=".55" />
+    </pattern>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1.6" />
+  <circle cx="60" cy="60" r="53.5" fill="none" stroke="currentColor" stroke-width=".6" />
+  <g stroke="currentColor" stroke-width=".55">
+    {rays.map((r) => <line x1={f(r.x1)} y1={f(r.y1)} x2={f(r.x2)} y2={f(r.y2)} />)}
+  </g>
+  <circle class="crest-glow" cx="60" cy="60" r="44" fill="url(#crest-glow)" />
+  <g class="crest-stone" stroke="#1b1916" stroke-width=".9" stroke-linejoin="round">
+    <polygon points="49,36 60,16 60,42" fill="#fde3c0" />
+    <polygon points="60,16 71,36 60,42" fill="#f6c590" />
+    <polygon points="49,36 60,42 60,86 49,80" fill="#f5bd8a" />
+    <polygon points="60,42 71,36 71,80 60,86" fill="#e3905a" />
+    <polygon points="60,42 71,36 71,80 60,86" fill="url(#crest-hatch)" stroke="none" />
+    <polygon points="49,80 60,86 60,103" fill="#eaa36e" />
+    <polygon points="60,86 71,80 60,103" fill="#d27e49" />
+    <polygon points="60,86 71,80 60,103" fill="url(#crest-hatch)" stroke="none" />
+    <line x1="54.5" y1="40" x2="54.5" y2="82" stroke-width=".45" stroke-opacity=".55" />
+  </g>
+  <g class="crest-stone" stroke="#1b1916" stroke-width=".6" stroke-linecap="round">
+    <line x1="42" y1="24" x2="42" y2="32" /><line x1="38" y1="28" x2="46" y2="28" />
+  </g>
+</svg>

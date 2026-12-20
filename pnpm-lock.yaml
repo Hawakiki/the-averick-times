@@ -11,6 +11,9 @@ importers:
       '@fontsource/nanum-myeongjo':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/song-myung':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource/unifrakturmaguntia':
         specifier: ^5.3.1
         version: 5.3.1
@@ -277,6 +280,9 @@ packages:
 
   '@fontsource/nanum-myeongjo@5.3.1':
     resolution: {integrity: sha512-YdQ1JG2v8w/kBT3hss0qcM5wl8/gfX22rz22hc7/+H9F19PVS0nyY+fW6sCA4Z22DM1rzImGcwgqJ0BGEAYV0Q==}
+
+  '@fontsource/song-myung@5.3.2':
+    resolution: {integrity: sha512-b1rNkVtBy8dKPT4p/+IlE+Lcci79sOqW+ff92XKLn2ifkDNqRV7Qhkq8glNGLx/b116zcIiHKYHmbPuyQJzLfQ==}
 
   '@fontsource/unifrakturmaguntia@5.3.1':
     resolution: {integrity: sha512-EK2iSIrctlZOUze9u7kiFenXdcY2tPsTfFbcDBm0LbSkbi0Uas7qcZELDxffNfVZjEm2f9JmVwV8rIVNW1gnrw==}
@@ -1997,6 +2003,8 @@ snapshots:
       tslib: 2.9.1
 
   '@fontsource/nanum-myeongjo@5.3.1': {}
+
+  '@fontsource/song-myung@5.3.2': {}
 
   '@fontsource/unifrakturmaguntia@5.3.1': {}
 
